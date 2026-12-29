@@ -132,16 +132,19 @@ function finishEnd() {
   const { match } = state;
   const result = scoreEnd(match);
   audio.chime(result.team === 'ember');
-  if (matchDecided(match) || (match.end >= match.endsTotal && result.team)) {
+  if (matchDecided(match)) {
     match.over = true;
     match.winner = match.scores.ember > match.scores.glacier ? 'ember' : 'glacier';
     state.screen = 'matchOver';
     setBanner('');
-  } else if (match.end >= match.endsTotal && !result.team) {
-    // Tied after the last end: one extra end, hammer stays where it is.
+  } else if (match.end >= match.endsTotal) {
+    // Level after the last end, however the tying point was scored:
+    // one extra end decides it, hammer with the team that did not score.
     match.endsTotal++;
     state.screen = 'endScore';
-    state.message = 'Blank end — we are tied, so one extra end decides it.';
+    state.message = result.team
+      ? `${TEAMS[result.team].name} scores ${result.count} to tie it — one extra end decides the match.`
+      : 'Blank end — we are tied, so one extra end decides it.';
     setBanner('');
   } else {
     state.screen = 'endScore';
@@ -172,9 +175,12 @@ function startMatch() {
 
 function applyCall(call) {
   state.call = call;
-  if (call === 'guard') state.aim.weight = 29;
+  if (call === 'guard') state.aim.weight = 28;
   if (call === 'draw') state.aim.weight = 37;
   if (call === 'takeout') state.aim.weight = 58;
+  // A fast takeout barely curls, so it aims almost straight at the
+  // button; a draw needs the full curl allowance.
+  state.aim.angle = (call === 'takeout' ? -0.022 : -0.085) * state.aim.spin;
   refreshPrediction();
 }
 
@@ -399,7 +405,7 @@ function stageShot(which) {
     state.delivered = stone;
     state.screen = 'slide';
     state.sweeping = true;
-    state.aim = { angle: -0.02, weight: 66, spin: -1 };
+    state.aim = { angle: -0.02, weight: 58, spin: -1 };
     stageTrail(792, 344, -34);
     setBanner('VERA CALLS THE TAKEOUT', 'End 5, tied 6–6. Glacier holds the hammer.');
     return;

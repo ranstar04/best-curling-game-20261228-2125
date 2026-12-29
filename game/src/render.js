@@ -317,8 +317,9 @@ export function drawHud(ctx, state) {
   // End-by-end card and stones remaining, top right.
   const cardX = 1006;
   text(ctx, 'END', cardX, 18, 11, '#8fc3e8', 'center');
+  const cardStep = match.endsTotal > 6 ? 24 : 30;
   for (let e = 0; e < match.endsTotal; e++) {
-    const x = cardX + 34 + e * 30;
+    const x = cardX + 34 + e * cardStep;
     text(ctx, String(e + 1), x, 18, 11, e + 1 === match.end ? '#ffd98a' : '#8fc3e8', 'center');
     const row = match.endScores[e];
     text(ctx, row ? String(row.ember) : '·', x, 40, 15, TEAMS.ember.ink, 'center');

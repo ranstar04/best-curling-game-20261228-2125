@@ -24,9 +24,12 @@ function evaluate(stones, team) {
   return value;
 }
 
-function aimAt(targetX, targetY, spin) {
-  // Aim off to the side the curl will bend back from.
-  const bend = spin * 82;
+function aimAt(targetX, targetY, spin, weight = 37) {
+  // Aim off to the side the curl will bend back from. A fast takeout
+  // barely curls before it arrives, so it needs far less allowance
+  // than a draw that slows and grips all the way down the sheet.
+  const allowance = weight <= 42 ? 82 : weight <= 52 ? 34 : weight <= 62 ? 20 : 12;
+  const bend = spin * allowance;
   return Math.atan2((targetY - bend) - SHEET.centreY, targetX - SHEET.hackX);
 }
 
@@ -47,20 +50,20 @@ function candidates(match, team) {
     list.push({ call: 'come-around draw', weight: 41, spin, angle: aimAt(house.x + 18, house.y - spin * 58, spin) });
     // Guards, centre and corner.
     if (!lastStone) {
-      list.push({ call: 'centre guard', weight: 29, spin, angle: aimAt(house.x - 168, house.y, spin) });
+      list.push({ call: 'centre guard', weight: 28, spin, angle: aimAt(house.x - 168, house.y, spin) });
       list.push({ call: 'corner guard', weight: 30, spin, angle: aimAt(house.x - 150, house.y + spin * 88, spin) });
     }
     // Takeout on the shot stone, and the soft freeze beside it.
     if (foeBest) {
-      list.push({ call: 'takeout', weight: 58, spin, angle: aimAt(foeBest.x, foeBest.y, spin) });
-      list.push({ call: 'hit and roll', weight: 50, spin, angle: aimAt(foeBest.x - 6, foeBest.y + spin * 10, spin) });
+      list.push({ call: 'takeout', weight: 58, spin, angle: aimAt(foeBest.x, foeBest.y, spin, 58) });
+      list.push({ call: 'hit and roll', weight: 50, spin, angle: aimAt(foeBest.x - 6, foeBest.y + spin * 10, spin, 50) });
       list.push({ call: 'freeze', weight: 37, spin, angle: aimAt(foeBest.x - 40, foeBest.y, spin) });
     }
     // When already counting late, peel the guard that protects nothing.
     if (counting.team === team && deliveriesMade(match) > 9) {
       const guard = match.stones.find((s) => !s.dead && s.team === foe
         && s.x > SHEET.hogFarX && s.x < SHEET.teeX && !inHouse(s));
-      if (guard) list.push({ call: 'peel the guard', weight: 72, spin, angle: aimAt(guard.x, guard.y, spin) });
+      if (guard) list.push({ call: 'peel the guard', weight: 72, spin, angle: aimAt(guard.x, guard.y, spin, 72) });
     }
   }
   return list;
