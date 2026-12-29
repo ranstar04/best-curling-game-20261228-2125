@@ -1,0 +1,26 @@
+/* Button & Brush — arena frame around the canvas sheet. */
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; background: #0a1622; }
+body {
+  min-height: 100vh;
+  display: grid;
+  place-items: center;
+  font-family: "Trebuchet MS", "Segoe UI", system-ui, sans-serif;
+  background:
+    radial-gradient(1100px 520px at 50% -8%, #1d3d5c 0%, rgba(29, 61, 92, 0) 62%),
+    radial-gradient(900px 600px at 85% 115%, #12303f 0%, rgba(18, 48, 63, 0) 55%),
+    #0a1622;
+}
+#rink { position: relative; width: min(1280px, 100vw, 177.78vh); }
+#sheet {
+  display: block;
+  width: 100%;
+  height: auto;
+  border-radius: 14px;
+  box-shadow: 0 24px 70px rgba(0, 0, 0, 0.55), 0 0 0 1px rgba(150, 200, 235, 0.18);
+  cursor: crosshair;
+  touch-action: none;
+  user-select: none;
+  -webkit-user-select: none;
+}
+#fallback { display: none; color: #cfe6f5; text-align: center; }
