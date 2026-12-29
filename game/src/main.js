@@ -19,6 +19,9 @@ const shotMode = params.get('shot');
 
 const state = {
   screen: 'menu',
+  // The ends the player chose. match.endsTotal grows by one for an
+  // extra end, and that must not leak into the rematch.
+  baseEnds: 6,
   match: newMatch(6, 2),
   aim: { angle: -0.08, weight: 37, spin: 1 },
   call: 'draw',
@@ -163,8 +166,12 @@ function nextEnd() {
 }
 
 function startMatch() {
-  const ends = state.match.endsTotal;
+  const ends = state.baseEnds;
   const difficulty = state.match.difficulty;
+  state.paused = false;
+  state.sweepHeld = false;
+  state.delivered = null;
+  state.trail = [];
   state.match = newMatch(ends, difficulty);
   state.nextId = 1;
   startEnd(state.match);
@@ -210,16 +217,22 @@ canvas.addEventListener('pointerdown', (event) => {
   const point = canvasPoint(event);
   if (state.screen === 'menu') {
     if (point.x > 520 && point.x < 760 && point.y > 492 && point.y < 548) startMatch();
+    // The setting rows cycle on click, so a mouse-only player is not
+    // stuck with the keyboard shortcuts.
+    else if (point.x > 400 && point.x < 880 && point.y > 324 && point.y < 368) {
+      state.match.difficulty = state.match.difficulty % 3 + 1;
+      audio.click();
+    } else if (point.x > 400 && point.x < 880 && point.y > 368 && point.y < 412) {
+      const options = [4, 6, 8];
+      const next = options[(options.indexOf(state.baseEnds) + 1) % options.length];
+      state.baseEnds = next;
+      state.match.endsTotal = next;
+      audio.click();
+    }
     return;
   }
   if (state.screen === 'endScore') return nextEnd();
-  if (state.screen === 'matchOver') {
-    state.screen = 'menu';
-    state.match = newMatch(state.match.endsTotal, state.match.difficulty);
-    startEnd(state.match);
-    setBanner('');
-    return;
-  }
+  if (state.screen === 'matchOver') return startMatch();
   if (state.screen === 'slide') {
     state.sweepHeld = true;
     return;
@@ -237,7 +250,19 @@ canvas.addEventListener('pointerdown', (event) => {
       return;
     }
   }
-  if (point.y < 642) throwStone('ember');
+  if (point.y < 642) {
+    if (event.pointerType === 'touch') {
+      // A tap aims; it must not also throw, or a touch player can
+      // never set a line. The THROW button releases the stone.
+      if (point.x > SHEET.hackX + 40) {
+        const angle = Math.atan2(point.y - SHEET.centreY, point.x - SHEET.hackX);
+        state.aim.angle = Math.max(-0.16, Math.min(0.16, angle));
+        refreshPrediction();
+      }
+      return;
+    }
+    throwStone('ember');
+  }
 });
 
 window.addEventListener('pointerup', () => { state.sweepHeld = false; });
@@ -258,25 +283,33 @@ window.addEventListener('keydown', (event) => {
     if (audio.muted) audio.silence();
     return;
   }
-  if (key === 'p') state.paused = !state.paused;
+  if (key === 'p') {
+    state.paused = !state.paused;
+    if (state.paused) audio.silence();
+  }
   if (state.screen === 'menu') {
     if (key === '1' || key === '2' || key === '3') state.match.difficulty = Number(key);
-    if (key === '4' || key === '6' || key === '8') state.match.endsTotal = Number(key);
+    if (key === '4' || key === '6' || key === '8') {
+      state.baseEnds = Number(key);
+      state.match.endsTotal = Number(key);
+    }
     if (key === 'enter' || key === ' ') startMatch();
     return;
   }
   if (key === 'r') {
     state.screen = 'menu';
-    state.match = newMatch(state.match.endsTotal, state.match.difficulty);
+    state.paused = false;
+    state.sweepHeld = false;
+    state.delivered = null;
+    state.trail = [];
+    state.match = newMatch(state.baseEnds, state.match.difficulty);
     startEnd(state.match);
     setBanner('');
+    audio.silence();
     return;
   }
   if (state.screen === 'endScore' && (key === 'enter' || key === ' ')) return nextEnd();
-  if (state.screen === 'matchOver' && (key === 'enter' || key === ' ')) {
-    state.screen = 'menu';
-    return;
-  }
+  if (state.screen === 'matchOver' && (key === 'enter' || key === ' ')) return startMatch();
   if (state.screen === 'aim') {
     if (key === 'arrowup' || key === 'w') state.aim.weight = Math.min(96, state.aim.weight + 1.4);
     if (key === 'arrowdown' || key === 's') state.aim.weight = Math.max(8, state.aim.weight - 1.4);

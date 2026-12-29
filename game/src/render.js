@@ -402,7 +402,7 @@ export function drawMenu(ctx, state) {
   ctx.fillStyle = 'rgba(8,22,38,0.72)';
   ctx.fillRect(0, 78, VIEW.width, 564);
   ctx.fillStyle = 'rgba(13,34,54,0.96)';
-  roundRect(ctx, 300, 128, 680, 452, 20);
+  roundRect(ctx, 300, 122, 680, 472, 20);
   ctx.fill();
   ctx.strokeStyle = 'rgba(255,217,138,0.65)';
   ctx.lineWidth = 2;
@@ -412,8 +412,8 @@ export function drawMenu(ctx, state) {
   text(ctx, 'Ember against Vera Frost and Glacier. Draw, guard, freeze, take out —', 640, 272, 16, '#cfe6f5', 'center');
   text(ctx, 'the hammer throws last, and the closest stones to the button score.', 640, 296, 16, '#cfe6f5', 'center');
   const rows = [
-    ['DIFFICULTY', ['Club', 'Provincial', 'Champion'][state.match.difficulty - 1], '1 / 2 / 3'],
-    ['MATCH', `${state.match.endsTotal} ends`, '4 / 6 / 8 keys set ends'],
+    ['DIFFICULTY', ['Club', 'Provincial', 'Champion'][state.match.difficulty - 1], 'click to change · 1 / 2 / 3'],
+    ['MATCH', `${state.match.endsTotal} ends`, 'click to change · 4 / 6 / 8'],
     ['FIRST HAMMER', 'GLACIER — you throw first', ''],
   ];
   rows.forEach(([label, value, keys], i) => {
@@ -426,7 +426,8 @@ export function drawMenu(ctx, state) {
   roundRect(ctx, 520, 492, 240, 56, 12);
   ctx.fill();
   text(ctx, 'TAKE THE ICE', 640, 520, 21, '#ffffff', 'center');
-  text(ctx, 'Mouse aims · wheel weight · A/D spin · SPACE throw · hold mouse to sweep', 640, 566, 13, '#8fc3e8', 'center');
+  text(ctx, 'Mouse aims · wheel weight · A/D spin · SPACE or click throws', 640, 560, 13, '#8fc3e8', 'center');
+  text(ctx, 'Hold mouse / SPACE while it slides to sweep: farther, and straighter.', 640, 582, 13, '#8fc3e8', 'center');
 }
 
 export function drawOverlay(ctx, state) {
@@ -445,7 +446,7 @@ export function drawOverlay(ctx, state) {
     text(ctx, won ? 'EMBER TAKES THE BONSPIEL' : 'GLACIER TAKES THE BONSPIEL', 640, 258, 30, won ? TEAMS.ember.ink : TEAMS.glacier.ink, 'center');
     text(ctx, `${match.scores.ember} — ${match.scores.glacier}`, 640, 322, 54, '#ffffff', 'center');
     text(ctx, won ? 'The button was yours all day, skip.' : 'Vera Frost bows, and keeps the trophy shelf.', 640, 376, 16, '#cfe6f5', 'center');
-    text(ctx, 'Press R or click for a rematch', 640, 440, 16, '#ffd98a', 'center');
+    text(ctx, 'ENTER or click for a rematch · R for the menu', 640, 440, 16, '#ffd98a', 'center');
   } else {
     text(ctx, `END ${match.end} SCORED`, 640, 252, 30, '#ffd98a', 'center');
     text(ctx, state.message || '', 640, 300, 18, '#eaf5fc', 'center');
@@ -478,6 +479,12 @@ export function drawScene(ctx, state, time) {
   drawOverlay(ctx, state);
   if (state.screen === 'slide' && state.sweeping) {
     text(ctx, 'SWEEP! HARD!', 640, 604, 30, '#c33d2e', 'center');
+  }
+  if (state.paused) {
+    ctx.fillStyle = 'rgba(8,22,38,0.55)';
+    ctx.fillRect(0, 78, VIEW.width, 564);
+    text(ctx, 'PAUSED', 640, 340, 44, '#ffd98a', 'center');
+    text(ctx, 'Press P to resume · R for the menu', 640, 384, 16, '#eaf5fc', 'center');
   }
 }
 
